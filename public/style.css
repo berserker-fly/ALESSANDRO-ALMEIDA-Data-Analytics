@@ -149,7 +149,7 @@ h2 em { font-weight: 400; }
 
 /* SOBRE */
 .about { display: grid; grid-template-columns: 1fr 1.1fr; gap: 6vw; align-items: center; max-width: 1300px; margin: 0 auto; }
-.photo { position: relative; aspect-ratio: 4/5; }
+.photo { position: relative; aspect-ratio: 4/3.4; }
 .photo::before {
   content: ""; position: absolute; inset: 1.2rem -1.2rem -1.2rem 1.2rem;
   border: 1px solid var(--bronze); border-radius: 4px; z-index: 0;
@@ -337,3 +337,52 @@ footer {
 #sobre > *:not(.bg-word), #trajetoria > .container, #projetos > .container, #habilidades > .container { position: relative; z-index: 1; }
 .big .word { display: inline-block; }
 .big .word:first-child { margin-right: .25em; }
+
+/* ===== Imagens ===== */
+.hero-img { inset: -10% 0 -10% 30%; }
+.hero-img img {
+  width: 100%; height: 100%; object-fit: cover; opacity: .55;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 45%), linear-gradient(0deg, transparent 0%, #000 30%);
+  mask-composite: intersect; -webkit-mask-composite: source-in;
+}
+.hero-content { text-shadow: 0 4px 30px rgba(0,0,0,.6); }
+
+/* foto no círculo */
+.avatar {
+  position: absolute; right: -2.5rem; bottom: -3rem; z-index: 3;
+  width: clamp(150px, 15vw, 220px); aspect-ratio: 1; border-radius: 50%;
+  padding: 7px; background: conic-gradient(from 200deg, var(--bronze), var(--ouro-claro), var(--ouro), var(--bronze));
+  box-shadow: 0 20px 50px rgba(0,0,0,.6), 0 0 40px rgba(212,175,55,.18);
+}
+.avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center 30%; display: block; border: 3px solid var(--preto); }
+
+/* imagens largas com zoom na rolagem */
+.wide { position: relative; height: 62vh; min-height: 340px; margin: 0 0 4rem; }
+.wide.short { height: 48vh; min-height: 300px; }
+.wide img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.45); will-change: transform; }
+.wide .photo-inner { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 4px; }
+.wide .photo-inner::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(0deg, rgba(10,10,10,.85) 0%, rgba(10,10,10,.15) 55%), linear-gradient(90deg, rgba(212,175,55,.12), transparent 60%);
+}
+#trajetoria .wide img { filter: brightness(.75) contrast(1.05); }
+.wide figcaption {
+  position: absolute; left: 2rem; bottom: 1.6rem; z-index: 2; max-width: 520px;
+  font-family: var(--f-serif); font-style: italic; font-size: clamp(1.1rem, 2vw, 1.5rem); color: var(--ouro-claro);
+}
+
+/* faixa da citação com a imagem dos dados na água */
+.band-bg {
+  background:
+    linear-gradient(rgba(10,10,10,.55), rgba(10,10,10,.75)),
+    radial-gradient(circle at 25% 50%, rgba(212,175,55,.25), transparent 45%),
+    url("img/dados-agua.jpg") center / cover no-repeat, #0d0c0a !important;
+  inset: -60% 0 !important;
+}
+
+@media (max-width: 960px) {
+  .avatar { right: 1rem; bottom: -2.5rem; }
+  .about-text { margin-top: 2rem; }
+  .hero-img { inset: -10% 0 -10% 0; }
+  .hero-img img { opacity: .35; }
+}
