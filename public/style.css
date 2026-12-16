@@ -386,3 +386,13 @@ footer {
   .hero-img { inset: -10% 0 -10% 0; }
   .hero-img img { opacity: .35; }
 }
+
+/* WhatsApp */
+.btn-wa { display: inline-flex; align-items: center; gap: .6rem; }
+.phone {
+  position: relative; display: inline-block; margin: -1.5rem 0 2.5rem;
+  font-family: var(--f-display); font-weight: 700; font-size: clamp(1.4rem, 3vw, 2.2rem);
+  color: var(--ouro); text-decoration: none; letter-spacing: .02em;
+  border-bottom: 1px solid var(--bronze); padding-bottom: .2rem; transition: color .3s, border-color .3s;
+}
+.phone:hover { color: var(--ouro-claro); border-color: var(--ouro-claro); }
