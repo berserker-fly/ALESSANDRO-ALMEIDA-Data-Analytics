@@ -125,7 +125,7 @@ strong { color: var(--champanhe); font-weight: 600; }
 
 /* ================= FAIXA ROLANTE ================= */
 .marquee { border-block: 1px solid var(--linha); overflow: hidden; padding: 1.4rem 0; background: var(--grafite); }
-.marquee-track { display: flex; gap: 2.5rem; width: max-content; animation: marquee 35s linear infinite; }
+.marquee-track { display: flex; gap: 2.5rem; padding-right: 2.5rem; width: max-content; will-change: transform; }
 .marquee span {
   font-family: var(--f-display); font-weight: 700; text-transform: uppercase;
   font-size: clamp(1.4rem, 3vw, 2.4rem); white-space: nowrap; color: transparent;
@@ -133,7 +133,7 @@ strong { color: var(--champanhe); font-weight: 600; }
 }
 .marquee span:nth-of-type(odd) { color: var(--ouro); -webkit-text-stroke: 0; }
 .marquee i { color: var(--ouro); font-style: normal; align-self: center; }
-@keyframes marquee { to { transform: translateX(-50%); } }
+
 
 /* ================= SEÇÕES ================= */
 .section { padding: 9rem 5vw; position: relative; background: var(--preto); }

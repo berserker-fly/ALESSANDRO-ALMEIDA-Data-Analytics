@@ -76,3 +76,23 @@ const observer = new IntersectionObserver(entries => {
   });
 }, { threshold: 0.15, rootMargin: '0px 0px -5% 0px' });
 document.querySelectorAll('.reveal, .reveal-img').forEach(el => observer.observe(el));
+
+// ===== Faixa rolante: letras passam da esquerda para a direita =====
+// Velocidade base constante; acelera conforme a rolagem da página.
+const track = document.querySelector('.marquee-track');
+if (track && !reduceMotion) {
+  let x = 0, last = performance.now(), lastScroll = window.scrollY, boost = 0;
+  const loop = now => {
+    const dt = Math.min(now - last, 50); last = now;
+    const delta = Math.abs(window.scrollY - lastScroll); lastScroll = window.scrollY;
+    boost = Math.min(Math.max(boost * 0.92, delta * 0.12), 6); // impulso da rolagem (com limite), que vai diminuindo
+    const half = track.scrollWidth / 2;                    // o conteúdo está duplicado
+    x += (0.09 * dt) + boost;                              // anda para a direita
+    if (x >= 0) x -= half;                                 // emenda sem pulo
+    if (x < -half) x += half;
+    track.style.transform = `translate3d(${x}px, 0, 0)`;
+    requestAnimationFrame(loop);
+  };
+  x = -track.scrollWidth / 2;
+  requestAnimationFrame(loop);
+}
