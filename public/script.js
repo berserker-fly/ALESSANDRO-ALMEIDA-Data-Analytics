@@ -4,7 +4,8 @@ document.getElementById('ano').textContent = new Date().getFullYear();
 // Dispara a animação do título quando a página carrega
 requestAnimationFrame(() => document.body.classList.add('loaded'));
 
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Os efeitos rodam sempre, mesmo com "reduzir movimento" ligado no sistema (decisão do dono do site).
+const reduceMotion = false;
 const nav = document.querySelector('.nav');
 
 // ===== Parallax =====
@@ -40,7 +41,7 @@ function update() {
     const box = img.parentElement.getBoundingClientRect();
     if (box.bottom < 0 || box.top > vh) return;
     const progress = Math.min(Math.max(1 - box.top / vh, 0), 1.5); // 0 → entrando, 1 → topo da tela
-    img.style.transform = `scale(${1.25 - progress * 0.17}) translateY(${(progress - .5) * -4}%)`;
+    img.style.transform = `scale(${1.45 - progress * 0.3}) translateY(${(progress - .5) * -10}%)`;
   });
   ticking = false;
 }
