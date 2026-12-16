@@ -1,6 +1,6 @@
 // Configuração do Cloudflare Workers: publica os arquivos do site como páginas estáticas.
 {
-  "name": "alessandro-almeida-data-analytics",
+  "name": "alessandroalmeidadados",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./public"

@@ -14,5 +14,5 @@ Para ajustar o parallax, mude o `data-speed` de cada camada no `index.html` (0 =
 
 ## Publicação no Cloudflare
 
-O projeto está conectado ao Cloudflare Workers (`alessandro-almeida-data-analytics`).
+O projeto está conectado ao Cloudflare Workers (`alessandroalmeidadados`).
 A cada `git push` na `main`, o Cloudflare publica o conteúdo da pasta `public/` automaticamente.
