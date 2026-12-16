@@ -317,3 +317,11 @@ footer {
   .reveal, .line > span, .split > span { opacity: 1; transform: none; }
   .reveal-img .photo-inner { clip-path: none; }
 }
+
+/* GitHub no menu e no rodapé */
+.nav nav .nav-gh { display: inline-flex; color: var(--champanhe); }
+.nav nav .nav-gh::after { display: none; }
+.nav nav .nav-gh:hover { color: var(--ouro); }
+.foot-gh { display: inline-flex; align-items: center; gap: .5rem; color: var(--champanhe); text-decoration: none; }
+.foot-gh:hover { color: var(--ouro); }
+@media (max-width: 640px) { .nav nav a.nav-gh { display: inline-flex; } }
