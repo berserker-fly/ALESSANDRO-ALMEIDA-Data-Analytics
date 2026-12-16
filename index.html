@@ -4,8 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Alessandro Almeida · Data Analytics</title>
-  <meta name="description" content="Alessandro Almeida — Analista de Dados. Transformo dados em decisões.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230b1020'/><rect x='6' y='18' width='4' height='8' fill='%2338bdf8'/><rect x='14' y='12' width='4' height='14' fill='%2338bdf8'/><rect x='22' y='6' width='4' height='20' fill='%2338bdf8'/></svg>">
+  <meta name="description" content="Alessandro Almeida — Analista de Dados e Projetos. Banco de Dados, Inteligência Artificial e sistemas que transformam dados em decisões.">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta property="og:title" content="Alessandro Almeida · Data Analytics">
+  <meta property="og:description" content="Analista de Dados e Projetos. Transformo dados em decisões.">
+  <meta property="og:image" content="img/alessandro.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230a0a0a'/><rect x='6' y='18' width='4' height='8' fill='%23d4af37'/><rect x='14' y='12' width='4' height='14' fill='%23d4af37'/><rect x='22' y='6' width='4' height='20' fill='%23f1d98a'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@1,400;1,600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,110 +21,256 @@
     <a href="#inicio" class="logo">AA<span>.</span></a>
     <nav>
       <a href="#sobre">Sobre</a>
-      <a href="#habilidades">Habilidades</a>
+      <a href="#trajetoria">Trajetória</a>
       <a href="#projetos">Projetos</a>
-      <a href="#contato">Contato</a>
+      <a href="#contato" class="nav-cta">Contato</a>
     </nav>
   </header>
 
-  <!-- HERO com camadas de parallax -->
+  <!-- ============ HERO ============ -->
   <section id="inicio" class="hero">
-    <div class="layer layer-grid" data-speed="0.15"></div>
-    <div class="layer layer-glow" data-speed="0.3"></div>
-    <svg class="layer layer-chart" data-speed="0.45" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
+    <div class="layer layer-grid" data-speed="0.12"></div>
+    <div class="layer layer-glow" data-speed="0.25"></div>
+    <svg class="layer layer-chart" data-speed="0.4" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
       <polyline points="0,340 120,300 240,320 360,250 480,270 600,190 720,210 840,140 960,160 1080,90 1200,60"
-                fill="none" stroke="rgba(56,189,248,.55)" stroke-width="3"/>
+                fill="none" stroke="rgba(212,175,55,.6)" stroke-width="2.5"/>
       <polyline points="0,370 150,350 300,360 450,310 600,320 750,270 900,280 1050,220 1200,200"
-                fill="none" stroke="rgba(167,139,250,.4)" stroke-width="2"/>
+                fill="none" stroke="rgba(241,217,138,.25)" stroke-width="1.5"/>
     </svg>
-    <div class="layer layer-bars" data-speed="0.6" aria-hidden="true">
+    <div class="layer layer-bars" data-speed="0.55" aria-hidden="true">
       <span style="--h:30%"></span><span style="--h:55%"></span><span style="--h:42%"></span>
       <span style="--h:70%"></span><span style="--h:50%"></span><span style="--h:85%"></span>
       <span style="--h:64%"></span><span style="--h:95%"></span>
     </div>
 
-    <div class="hero-content" data-speed="-0.2">
-      <p class="eyebrow">Data Analytics</p>
-      <h1>Alessandro Almeida</h1>
-      <p class="tagline">Transformo dados em decisões.</p>
-      <a href="#projetos" class="btn">Ver projetos</a>
+    <div class="hero-content" data-speed="-0.15">
+      <p class="eyebrow split"><span>Data Analytics · Projetos</span></p>
+      <h1>
+        <span class="line"><span>Alessandro</span></span>
+        <span class="line"><span class="gold">Almeida</span></span>
+      </h1>
+      <p class="tagline split"><span>Transformo dados em <em>decisões</em>.</span></p>
     </div>
-    <a href="#sobre" class="scroll-hint" aria-label="Rolar para baixo"></a>
+    <a href="#sobre" class="scroll-hint" aria-label="Rolar para baixo"><span></span>role</a>
   </section>
 
-  <section id="sobre" class="section">
-    <div class="container reveal about">
-      <div>
-      <h2>Sobre mim</h2>
-      <p>
-        Sou analista de dados e gosto de encontrar padrões que ajudam pessoas e empresas a decidir melhor.
-        Trabalho com coleta, limpeza, análise e visualização de dados, sempre com foco em respostas claras.
-      </p>
-      <p class="muted">✏️ Edite este texto com a sua história.</p>
-      </div>
-      <img src="img/dashboard.svg" alt="Ilustração de um painel de dados" class="about-img" width="480" height="340">
+  <!-- faixa rolante -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>Análise de Dados</span><i>✦</i><span>Banco de Dados</span><i>✦</i><span>Inteligência Artificial</span><i>✦</i><span>Gestão de Projetos</span><i>✦</i><span>Engenharia de Software</span><i>✦</i>
+      <span>Análise de Dados</span><i>✦</i><span>Banco de Dados</span><i>✦</i><span>Inteligência Artificial</span><i>✦</i><span>Gestão de Projetos</span><i>✦</i><span>Engenharia de Software</span><i>✦</i>
     </div>
-  </section>
-
-  <!-- Faixa parallax intermediária -->
-  <div class="band" aria-hidden="true">
-    <div class="band-bg" data-speed="0.35"></div>
-    <p class="band-quote">“Sem dados, você é apenas mais uma pessoa com uma opinião.”</p>
   </div>
 
-  <section id="habilidades" class="section">
-    <div class="container reveal">
-      <h2>Habilidades</h2>
-      <ul class="skills">
-        <li><strong>SQL</strong><span>Consultas, modelagem e otimização</span></li>
-        <li><strong>Python</strong><span>Pandas, NumPy, automações</span></li>
-        <li><strong>Power BI</strong><span>Dashboards e DAX</span></li>
-        <li><strong>Excel</strong><span>Tabelas dinâmicas e Power Query</span></li>
-        <li><strong>Estatística</strong><span>Análise exploratória e testes</span></li>
-        <li><strong>Storytelling</strong><span>Comunicar resultados com clareza</span></li>
+  <!-- ============ SOBRE ============ -->
+  <section id="sobre" class="section about">
+    <figure class="photo reveal-img">
+      <div class="photo-inner"><img src="img/alessandro.jpg" alt="Foto de Alessandro Almeida" width="900" height="900" data-scale></div>
+    </figure>
+    <div class="about-text">
+      <p class="label reveal">01 — Sobre mim</p>
+      <h2 class="reveal">Da Bahia para o <em>mundo dos dados</em>.</h2>
+      <p class="reveal">
+        Sou Alessandro Almeida, tenho 43 anos e nasci em <strong>Jaguaquara</strong>, no interior da Bahia.
+        Sou casado com <strong>Geisa Amaral</strong> e pai de <strong>três filhas</strong>, minha maior motivação.
+      </p>
+      <p class="reveal">
+        Minha carreira passou pelo varejo, pela contabilidade, pelo design gráfico e por oito anos na gestão comercial.
+        Hoje uno essa visão de negócio à tecnologia: atuo com <strong>análise de dados</strong> e <strong>projetos</strong>,
+        criando sistemas que ajudam empresas a enxergar o que os números dizem.
+      </p>
+      <div class="stats reveal">
+        <div><strong data-count="8">0</strong><span>anos como gerente comercial</span></div>
+        <div><strong data-count="6">0</strong><span>sistemas próprios desenvolvidos</span></div>
+        <div><strong data-count="3">0</strong><span>formações acadêmicas</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FORMAÇÃO ============ -->
+  <section id="formacao" class="section dark">
+    <div class="container">
+      <p class="label reveal">02 — Formação</p>
+      <h2 class="reveal">Estudo contínuo, <em>sempre</em>.</h2>
+      <ol class="timeline">
+        <li class="reveal">
+          <span class="t-tag">Graduação</span>
+          <h3>Análise e Desenvolvimento de Sistemas</h3>
+          <p>Base em programação, modelagem de sistemas e engenharia de requisitos.</p>
+        </li>
+        <li class="reveal">
+          <span class="t-tag">Pós-graduação</span>
+          <h3>Banco de Dados e Inteligência Artificial</h3>
+          <p>Modelagem, SQL, armazenamento analítico e aplicações de IA a partir dos dados.</p>
+        </li>
+        <li class="reveal current">
+          <span class="t-tag">Cursando</span>
+          <h3>Engenharia de Software</h3>
+          <p>Segunda graduação, com foco em arquitetura, qualidade e processos de software.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- faixa parallax -->
+  <div class="band" aria-hidden="true">
+    <div class="band-bg" data-speed="0.35"></div>
+    <p class="band-quote">“Sem dados, você é apenas mais uma pessoa <em>com uma opinião</em>.”<small>W. Edwards Deming</small></p>
+  </div>
+
+  <!-- ============ TRAJETÓRIA ============ -->
+  <section id="trajetoria" class="section">
+    <div class="container">
+      <p class="label reveal">03 — Trajetória</p>
+      <h2 class="reveal">Experiência que vem <em>do campo</em>.</h2>
+      <ul class="jobs">
+        <li class="reveal"><span class="j-company">Hoje</span><span class="j-role">Análise de Dados e Projetos</span><span class="j-arrow">→</span></li>
+        <li class="reveal"><span class="j-company">Andrade Ltda</span><span class="j-role">Gerente Comercial · 8 anos</span><span class="j-arrow">→</span></li>
+        <li class="reveal"><span class="j-company">Líder Color</span><span class="j-role">Designer Gráfico</span><span class="j-arrow">→</span></li>
+        <li class="reveal"><span class="j-company">Sincom Contabilidade</span><span class="j-role">Contabilidade</span><span class="j-arrow">→</span></li>
+        <li class="reveal"><span class="j-company">Magazine Luiza</span><span class="j-role">Varejo</span><span class="j-arrow">→</span></li>
       </ul>
     </div>
   </section>
 
-  <section id="projetos" class="section alt">
-    <div class="container reveal">
-      <h2>Projetos</h2>
-      <div class="cards">
-        <article class="card">
-          <img src="img/vendas.svg" alt="" class="card-img" width="400" height="220" loading="lazy">
-          <h3>Dashboard de Vendas</h3>
-          <p>Painel interativo com KPIs de faturamento, ticket médio e sazonalidade.</p>
-          <span class="tag">Power BI</span>
+  <!-- ============ PROJETOS ============ -->
+  <section id="projetos" class="section dark">
+    <div class="container">
+      <p class="label reveal">04 — Projetos</p>
+      <h2 class="reveal">Sistemas que <em>criei</em>.</h2>
+
+      <div class="projects">
+
+        <article class="project reveal">
+          <div class="p-art">
+            <svg viewBox="0 0 200 140" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="40" y="25" width="70" height="95" rx="8"/><path d="M60 25v-6h30v6"/><path d="M55 55l8 8 14-16"/><path d="M85 58h14"/><path d="M55 85l8 8 14-16"/><path d="M85 88h14"/>
+              <path d="M150 30c-14 0-24 10-24 23 0 17 24 42 24 42s24-25 24-42c0-13-10-23-24-23z"/><circle cx="150" cy="53" r="8"/></g></svg>
+            <span class="p-num">01</span>
+          </div>
+          <div class="p-body">
+            <h3>C.O.T.E.C</h3>
+            <p class="p-sub">Controle técnico de auditoria de campo</p>
+            <p>Aplicativo instalável no celular (PWA) para auditar o trabalho técnico em campo. Funciona <strong>sem internet</strong>, usa GPS e mapa, guarda os dados criptografados no aparelho e exporta para Excel, alimentando o painel do A.G.U.I.A.</p>
+            <div class="tags"><span>PWA</span><span>Offline</span><span>GPS</span><span>Excel</span></div>
+          </div>
         </article>
-        <article class="card">
-          <img src="img/churn.svg" alt="" class="card-img" width="400" height="220" loading="lazy">
-          <h3>Análise de Churn</h3>
-          <p>Identificação dos fatores que levam clientes a cancelar o serviço.</p>
-          <span class="tag">Python</span>
+
+        <article class="project reveal">
+          <div class="p-art">
+            <svg viewBox="0 0 200 140" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="70" y="50" width="60" height="40" rx="6"/><path d="M85 75l10-10 8 6 12-12"/>
+              <rect x="20" y="15" width="40" height="26" rx="5"/><rect x="140" y="15" width="40" height="26" rx="5"/>
+              <rect x="20" y="99" width="40" height="26" rx="5"/><rect x="140" y="99" width="40" height="26" rx="5"/>
+              <path d="M60 30l14 22M140 30l-14 22M60 112l14-22M140 112l-14-22"/></g></svg>
+            <span class="p-num">02</span>
+          </div>
+          <div class="p-body">
+            <h3>A.G.U.I.A</h3>
+            <p class="p-sub">Gestão unificada para provedores de internet</p>
+            <p>Plataforma modular para provedores (ISP): um <strong>painel único para o gestor</strong> e módulos por setor (técnico, comercial, financeiro, almoxarifado, frota e suporte), com indicadores calculados a partir de uma fonte única de fórmulas e regras.</p>
+            <div class="tags"><span>ERP</span><span>Indicadores</span><span>Python</span><span>Dashboards</span></div>
+          </div>
         </article>
-        <article class="card">
-          <img src="img/pipeline.svg" alt="" class="card-img" width="400" height="220" loading="lazy">
-          <h3>Pipeline de Dados</h3>
-          <p>Extração, tratamento e carga automática de dados para relatórios.</p>
-          <span class="tag">SQL</span>
+
+        <article class="project reveal">
+          <div class="p-art">
+            <svg viewBox="0 0 200 140" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="25" y="20" width="150" height="100" rx="10"/><path d="M25 42h150M25 98h150"/>
+              <path d="M40 20v22M60 20v22M80 20v22M120 98v22M140 98v22M160 98v22"/>
+              <path d="M88 55v30l26-15z" fill="currentColor"/></g></svg>
+            <span class="p-num">03</span>
+          </div>
+          <div class="p-body">
+            <h3>MIURA Designer</h3>
+            <p class="p-sub">Estúdio de criação de vídeos com IA</p>
+            <p>Estúdio local, em português, que faz o vídeo completo: <strong>roteiro, narração, imagens, legenda e montagem</strong>, além de avatar animado a partir de fotos, com consentimento. É uma versão modificada e gratuita do PANDORA Gratuito, de Suavi.</p>
+            <div class="tags"><span>IA</span><span>Vídeo</span><span>Python</span><span>Desktop</span></div>
+          </div>
         </article>
+
+        <article class="project reveal">
+          <div class="p-art">
+            <svg viewBox="0 0 200 140" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M30 20h40l10 10v40H30z"/><path d="M40 40h28M40 50h28M40 60h18"/>
+              <path d="M88 45h20" stroke-dasharray="4 5"/><path d="M104 40l6 5-6 5"/>
+              <rect x="120" y="20" width="60" height="100" rx="8"/><path d="M132 100V80M146 100V65M160 100V50"/>
+              <circle cx="60" cy="105" r="14"/><path d="M70 115l10 10"/></g></svg>
+            <span class="p-num">04</span>
+          </div>
+          <div class="p-body">
+            <h3>Alryon</h3>
+            <p class="p-sub">BI automático com analista embutido</p>
+            <p>Você envia uma planilha ou conecta um sistema (como o IXC Provedor) e a plataforma diagnostica a qualidade dos dados, monta o <strong>modelo estrela</strong>, as medidas em SQL, DAX e Python, os painéis e um resumo de analista. Cada número mostra de onde veio.</p>
+            <div class="tags"><span>BI</span><span>SQL</span><span>DAX</span><span>Python</span></div>
+          </div>
+        </article>
+
+        <article class="project reveal">
+          <div class="p-art">
+            <svg viewBox="0 0 200 140" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 115l40-20 40 20 40-20 40 20V35l-40-20-40 20-40-20-40 20z"/><path d="M60 15v80M100 35v80M140 15v80"/>
+              <circle cx="120" cy="62" r="10"/><path d="M120 72v14"/><path d="M38 60l6 6 12-12"/></g></svg>
+            <span class="p-num">05</span>
+          </div>
+          <div class="p-body">
+            <h3>A.M.C</h3>
+            <p class="p-sub">Assistente de monitoramento de campo</p>
+            <p>Sistema para o setor técnico de provedores de fibra (FTTH): ordens de serviço com <strong>SLA, pontualidade e retrabalho</strong> calculados sozinhos, auditoria de qualidade com nota de 0 a 100 e painel com metas. Roda no Windows, na nuvem ou no celular.</p>
+            <div class="tags"><span>Node.js</span><span>SQLite</span><span>Docker</span><span>PWA</span></div>
+          </div>
+        </article>
+
+        <article class="project reveal">
+          <div class="p-art">
+            <svg viewBox="0 0 200 140" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M70 110c-30-10-40-45-20-80 35 5 50 40 20 80z"/><path d="M70 110C62 80 58 60 52 38"/>
+              <path d="M115 115h65M125 115V90M145 115V70M165 115V55"/><path d="M120 70l20-20 15 10 25-25"/></g></svg>
+            <span class="p-num">06</span>
+          </div>
+          <div class="p-body">
+            <h3>Horti-Control</h3>
+            <p class="p-sub">Gestão e controle para hortifrúti</p>
+            <p>Sistema de gestão e controle voltado ao <strong>hortifrúti</strong>, organizando as informações do negócio para apoiar a tomada de decisão.</p>
+            <div class="tags"><span>Gestão</span><span>Controle</span></div>
+          </div>
+        </article>
+
       </div>
-      <p class="muted">✏️ Troque pelos seus projetos reais e coloque os links.</p>
     </div>
   </section>
 
-  <section id="contato" class="section">
-    <div class="container reveal center">
-      <h2>Contato</h2>
-      <p>Vamos conversar sobre dados?</p>
-      <div class="links">
-        <a class="btn" href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a>
-        <a class="btn ghost" href="https://github.com/berserker-fly" target="_blank" rel="noopener">GitHub</a>
-      </div>
+  <!-- ============ HABILIDADES ============ -->
+  <section id="habilidades" class="section">
+    <div class="container">
+      <p class="label reveal">05 — Habilidades</p>
+      <h2 class="reveal">O que eu <em>faço</em>.</h2>
+      <ul class="skills">
+        <li class="reveal"><strong>Análise de Dados</strong><span>Indicadores, diagnóstico e storytelling com números</span></li>
+        <li class="reveal"><strong>Banco de Dados</strong><span>SQL, modelagem e modelo estrela</span></li>
+        <li class="reveal"><strong>Inteligência Artificial</strong><span>Automação e aplicações de IA</span></li>
+        <li class="reveal"><strong>BI e Dashboards</strong><span>Painéis, DAX e métricas de negócio</span></li>
+        <li class="reveal"><strong>Desenvolvimento</strong><span>Python, JavaScript, aplicativos web e PWA</span></li>
+        <li class="reveal"><strong>Gestão Comercial</strong><span>8 anos liderando equipes e resultados</span></li>
+      </ul>
     </div>
   </section>
 
-  <footer>© <span id="ano"></span> Alessandro Almeida · Data Analytics</footer>
+  <!-- ============ CONTATO ============ -->
+  <section id="contato" class="contact">
+    <div class="layer contact-glow" data-speed="0.2"></div>
+    <p class="label reveal">06 — Contato</p>
+    <h2 class="big reveal">Vamos <em>conversar</em>?</h2>
+    <div class="links reveal">
+      <a class="btn" href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn ghost" href="https://github.com/berserker-fly" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </section>
+
+  <footer>
+    <span>© <span id="ano"></span> Alessandro Almeida</span>
+    <span>Jaguaquara · Bahia · Brasil</span>
+  </footer>
 
   <script src="script.js"></script>
 </body>
