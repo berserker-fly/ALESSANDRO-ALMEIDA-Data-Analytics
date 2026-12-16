@@ -327,3 +327,19 @@ footer {
 @media (max-width: 640px) { .nav nav a.nav-gh { display: inline-flex; } }
 .foot-links { display: inline-flex; gap: 1.5rem; flex-wrap: wrap; }
 .nav nav { gap: 1.6rem; }
+
+/* ===== Parallax nas letras ===== */
+[data-px] { will-change: transform; }
+.hero h1 .line { width: max-content; }
+#sobre, #trajetoria, #projetos, #habilidades { overflow: hidden; }
+.bg-word {
+  position: absolute; left: 0; top: 50%; z-index: 0; pointer-events: none;
+  translate: 0 -50%;
+  font-family: var(--f-display); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(6rem, 22vw, 22rem); line-height: 1; white-space: nowrap;
+  color: transparent; -webkit-text-stroke: 1px rgba(212,175,55,.09);
+}
+.bg-word.top { top: 9rem; translate: 0 0; }
+#sobre > *:not(.bg-word), #trajetoria > .container, #projetos > .container, #habilidades > .container { position: relative; z-index: 1; }
+.big .word { display: inline-block; }
+.big .word:first-child { margin-right: .25em; }

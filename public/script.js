@@ -12,6 +12,7 @@ const nav = document.querySelector('.nav');
 // Imagens com data-scale diminuem o zoom enquanto passam pela tela.
 const layers = document.querySelectorAll('[data-speed]');
 const scaled = document.querySelectorAll('[data-scale]');
+const texts = document.querySelectorAll('[data-px]');
 let ticking = false;
 
 function update() {
@@ -23,6 +24,16 @@ function update() {
     if (box.bottom < 0 || box.top > vh) return;
     const offset = (box.top + box.height / 2 - vh / 2) * -parseFloat(el.dataset.speed);
     el.style.transform = `translate3d(0, ${offset}px, 0)`;
+  });
+
+  // Parallax horizontal nas letras: data-px = velocidade lateral.
+  // data-clamp: só se move antes de chegar ao centro da tela (as palavras se encontram).
+  texts.forEach(el => {
+    const box = el.closest('section, .band').getBoundingClientRect();
+    if (box.bottom < 0 || box.top > vh) return;
+    let offset = box.top + box.height / 2 - vh / 2;
+    if (el.hasAttribute('data-clamp')) offset = Math.max(offset, 0);
+    el.style.transform = `translate3d(${offset * parseFloat(el.dataset.px) * -1}px, 0, 0)`;
   });
 
   scaled.forEach(img => {
