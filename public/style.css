@@ -325,3 +325,5 @@ footer {
 .foot-gh { display: inline-flex; align-items: center; gap: .5rem; color: var(--champanhe); text-decoration: none; }
 .foot-gh:hover { color: var(--ouro); }
 @media (max-width: 640px) { .nav nav a.nav-gh { display: inline-flex; } }
+.foot-links { display: inline-flex; gap: 1.5rem; flex-wrap: wrap; }
+.nav nav { gap: 1.6rem; }
