@@ -431,7 +431,7 @@ if (!isTouch) {
   function reset() {
     ship = { x: W / 2, y: H - 70 * S, tx: W / 2, tilt: 0 };
     shots = []; dice = []; parts = []; pops = []; items = [];
-    score = 0; level = 1; lives = 3; killed = 0; spawnT = 0; fireT = 0; triple = 0; invul = 0; shake = 0;
+    score = 0; level = 1; lives = 3; killed = 0; spawnT = 0; fireT = 0; mouseDown = false; triple = 0; invul = 0; shake = 0;
     hud();
   }
   function hud() {
@@ -469,9 +469,10 @@ if (!isTouch) {
     ship.x += dx * Math.min(dt * 14, 1);
     ship.tilt += (Math.max(-1, Math.min(1, dx / (40 * S))) - ship.tilt) * .2;
 
-    // tiro automático
+    // tiro: sai ao clicar com o botão esquerdo (ou tocar / barra de espaço); segurando, continua atirando
     fireT -= dt;
-    if (fireT <= 0) {
+    const trigger = mouseDown || keys[' '];
+    if (trigger && fireT <= 0) {
       fireT = .14;
       const v = -620 * S;
       shots.push({ x: ship.x, y: ship.y - 26 * S, vx: 0, vy: v });
@@ -636,12 +637,24 @@ if (!isTouch) {
     const b = cv.getBoundingClientRect();
     ship.tx = (e.clientX - b.left);
   }
+  let mouseDown = false;
   cv.addEventListener('pointermove', aim);
-  cv.addEventListener('pointerdown', e => { aim(e); });
+  cv.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return; // só o botão esquerdo
+    aim(e);
+    if (!playing) return;
+    e.preventDefault();
+    if (!mouseDown) fireT = 0; // cada clique dispara na hora
+    mouseDown = true;
+  });
+  addEventListener('pointerup', e => { if (e.pointerType !== 'mouse' || e.button === 0) mouseDown = false; });
+  addEventListener('pointercancel', () => { mouseDown = false; });
+  addEventListener('blur', () => { mouseDown = false; });
+  cv.addEventListener('contextmenu', e => { if (playing) e.preventDefault(); });
   addEventListener('keydown', e => {
     if (!playing) return;
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    if (['ArrowLeft', 'ArrowRight', 'a', 'd', ' '].includes(k)) { keys[k] = true; e.preventDefault(); }
+    if (['ArrowLeft', 'ArrowRight', 'a', 'd', ' '].includes(k)) { if (k === ' ' && !keys[' ']) fireT = 0; keys[k] = true; e.preventDefault(); }
   });
   addEventListener('keyup', e => { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; });
   ui.start.addEventListener('click', start);
