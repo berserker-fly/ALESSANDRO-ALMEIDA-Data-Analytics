@@ -310,156 +310,347 @@ if (!isTouch) {
   });
 }
 
-/* ================= JOGO: CAÇA AO OUTLIER ================= */
+/* ================= JOGO: CHUVA DE DADOS ================= */
 (function game() {
   const cv = $('#game'), ctx = cv.getContext('2d'), board = cv.parentElement;
-  const ui = { score: $('#g-score'), level: $('#g-level'), time: $('#g-time'), best: $('#g-best'), bar: $('#g-bar'),
+  const ui = { score: $('#g-score'), level: $('#g-level'), lives: $('#g-lives'), best: $('#g-best'),
     overlay: $('#g-overlay'), title: $('#g-title'), msg: $('#g-msg'), start: $('#g-start') };
-  const TOTAL = 30;
-  let W, H, dpr, pts = [], outlier = null, score = 0, level = 1, time = TOTAL, playing = false, last = 0;
-  let fx = []; // efeitos de acerto/erro
+  let W = 0, H = 0, dpr = 1, S = 1;           // S = escala (tudo é desenhado em relação à largura)
+  let playing = false, visible = true, last = 0, raf = 0;
+  let ship, shots, dice, parts, pops, stars, items;
+  let score, level, lives, killed, spawnT, fireT, triple, invul, shake;
+  const keys = {};
   let best = 0;
-  try { best = +localStorage.getItem('outlier-recorde') || 0; } catch (e) {}
+  try { best = +localStorage.getItem('chuva-dados-recorde') || 0; } catch (e) {}
   ui.best.textContent = best;
+
+  const rnd = (a, b) => a + Math.random() * (b - a);
 
   function size() {
     dpr = Math.min(devicePixelRatio || 1, 2);
     const b = cv.getBoundingClientRect();
-    W = b.width; H = b.height;
+    W = b.width; H = b.height; S = W / 420;
     cv.width = W * dpr; cv.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (!playing) demo(); else draw();
+    if (!stars) makeStars();
+    if (!playing) attract(); else ship.y = H - 70 * S;
+  }
+  function makeStars() {
+    stars = [];
+    for (let i = 0; i < 70; i++) stars.push({ x: Math.random(), y: Math.random(), z: rnd(.2, 1), c: Math.random() < .25 ? (Math.random() < .5 ? '0' : '1') : '' });
   }
 
-  const pad = () => ({ l: 44, r: 20, t: 24, b: 36 });
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+  /* ---------- dado 3D: cubo girando com as faces e os pontos de verdade ---------- */
+  const FACES = [ // normal, eixo u, eixo v, valor (faces opostas somam 7)
+    { n: [0, 0, 1], u: [1, 0, 0], v: [0, 1, 0], val: 1 }, { n: [0, 0, -1], u: [-1, 0, 0], v: [0, 1, 0], val: 6 },
+    { n: [1, 0, 0], u: [0, 0, -1], v: [0, 1, 0], val: 2 }, { n: [-1, 0, 0], u: [0, 0, 1], v: [0, 1, 0], val: 5 },
+    { n: [0, 1, 0], u: [1, 0, 0], v: [0, 0, -1], val: 3 }, { n: [0, -1, 0], u: [1, 0, 0], v: [0, 0, 1], val: 4 }
+  ];
+  const PIPS = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]],
+    5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
+  const LIGHT = (() => { const l = [-.4, -.6, .7], m = Math.hypot(...l); return l.map(x => x / m); })();
 
-  // cria uma nova rodada: pontos seguindo uma tendência + 1 ponto fora da curva
-  function round() {
-    const n = Math.min(14 + level * 4, 70);
-    const kind = level < 3 ? 0 : (Math.random() * 3) | 0; // 0 linear, 1 curva, 2 sazonal
-    const slope = rnd(-0.6, 0.9), b0 = rnd(.15, .45);
-    const f = x => kind === 0 ? b0 + slope * x * .6
-      : kind === 1 ? b0 + .7 * x * x * Math.sign(slope || 1) * .8
-      : b0 + .25 + Math.sin(x * Math.PI * 2 + slope * 3) * .18;
-    const noise = .06;
-    pts = [];
+  function rot(p, ax, ay, az) {
+    let [x, y, z] = p, c, s, t;
+    c = Math.cos(ax); s = Math.sin(ax); t = y * c - z * s; z = y * s + z * c; y = t;
+    c = Math.cos(ay); s = Math.sin(ay); t = x * c + z * s; z = -x * s + z * c; x = t;
+    c = Math.cos(az); s = Math.sin(az); t = x * c - y * s; y = x * s + y * c; x = t;
+    return [x, y, z];
+  }
+
+  function drawDie(d) {
+    const h = d.r; // meia aresta em pixels
+    const faces = [];
+    for (const f of FACES) {
+      const n = rot(f.n, d.ax, d.ay, d.az);
+      if (n[2] <= 0.02) continue; // só faces viradas para quem olha
+      faces.push({ f, n, u: rot(f.u, d.ax, d.ay, d.az), v: rot(f.v, d.ax, d.ay, d.az) });
+    }
+    faces.sort((a, b) => a.n[2] - b.n[2]);
+    for (const F of faces) {
+      const { n, u, v } = F;
+      const pt = (su, sv) => [d.x + (n[0] + u[0] * su + v[0] * sv) * h, d.y + (n[1] + u[1] * su + v[1] * sv) * h];
+      const light = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+      const k = .45 + light * .65 + (d.flash > 0 ? .5 : 0);
+      const base = d.gold ? [212, 175, 55] : [236, 228, 210];
+      ctx.beginPath();
+      const c = [pt(-1, -1), pt(1, -1), pt(1, 1), pt(-1, 1)];
+      ctx.moveTo(...c[0]); for (let i = 1; i < 4; i++) ctx.lineTo(...c[i]); ctx.closePath();
+      ctx.fillStyle = `rgb(${base.map(x => Math.min(255, x * k) | 0).join(',')})`;
+      ctx.fill();
+      ctx.strokeStyle = d.gold ? 'rgba(90,65,10,.8)' : 'rgba(120,100,60,.6)'; ctx.lineWidth = 1; ctx.stroke();
+      // pontos do dado (desenhados como elipses na face inclinada)
+      ctx.fillStyle = d.gold ? '#1a1306' : (F.f.val === 1 ? '#b3261e' : '#16130f');
+      const pr = h * .2;
+      for (const [a, b] of PIPS[F.f.val]) {
+        const [px, py] = pt(a * .52, b * .52);
+        ctx.save(); ctx.translate(px, py);
+        ctx.transform(u[0], u[1], v[0], v[1], 0, 0);
+        ctx.beginPath(); ctx.arc(0, 0, pr, 0, 7); ctx.restore(); ctx.fill();
+      }
+    }
+    // número de vida restante
+    if (d.hp > 1 || d.maxhp > 1) {
+      ctx.font = `700 ${Math.round(12 * S)}px Syne, sans-serif`; ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(10,10,10,.75)'; ctx.fillRect(d.x - 12 * S, d.y - h * 1.9 - 10 * S, 24 * S, 16 * S);
+      ctx.fillStyle = '#f1d98a'; ctx.fillText(d.hp, d.x, d.y - h * 1.9 + 2 * S); ctx.textAlign = 'left';
+    }
+  }
+
+  /* ---------- avião (desenho próprio, dourado) ---------- */
+  function drawShip(t) {
+    if (invul > 0 && Math.floor(t / 80) % 2) return;
+    const { x, y } = ship, s = S * 1.1;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ship.tilt * .25);
+    // chama do motor
+    const fl = 10 + Math.random() * 8;
+    const g = ctx.createLinearGradient(0, 14 * s, 0, (20 + fl) * s);
+    g.addColorStop(0, 'rgba(241,217,138,.95)'); g.addColorStop(1, 'rgba(212,120,40,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(-5 * s, 14 * s); ctx.lineTo(0, (20 + fl) * s); ctx.lineTo(5 * s, 14 * s); ctx.fill();
+    // asas
+    ctx.fillStyle = '#9c7a2b';
+    ctx.beginPath(); ctx.moveTo(0, -6 * s); ctx.lineTo(24 * s, 10 * s); ctx.lineTo(22 * s, 15 * s); ctx.lineTo(0, 8 * s);
+    ctx.lineTo(-22 * s, 15 * s); ctx.lineTo(-24 * s, 10 * s); ctx.closePath(); ctx.fill();
+    // corpo
+    const body = ctx.createLinearGradient(-6 * s, 0, 6 * s, 0);
+    body.addColorStop(0, '#b8892d'); body.addColorStop(.5, '#f1d98a'); body.addColorStop(1, '#9c7a2b');
+    ctx.fillStyle = body;
+    ctx.beginPath(); ctx.moveTo(0, -24 * s); ctx.quadraticCurveTo(7 * s, -8 * s, 6 * s, 16 * s); ctx.lineTo(-6 * s, 16 * s);
+    ctx.quadraticCurveTo(-7 * s, -8 * s, 0, -24 * s); ctx.fill();
+    // cauda
+    ctx.fillStyle = '#d4af37';
+    ctx.beginPath(); ctx.moveTo(0, 8 * s); ctx.lineTo(10 * s, 18 * s); ctx.lineTo(-10 * s, 18 * s); ctx.closePath(); ctx.fill();
+    // cabine
+    ctx.fillStyle = '#2f8f6f';
+    ctx.beginPath(); ctx.ellipse(0, -9 * s, 2.6 * s, 6 * s, 0, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+
+  /* ---------- fluxo do jogo ---------- */
+  function reset() {
+    ship = { x: W / 2, y: H - 70 * S, tx: W / 2, tilt: 0 };
+    shots = []; dice = []; parts = []; pops = []; items = [];
+    score = 0; level = 1; lives = 3; killed = 0; spawnT = 0; fireT = 0; triple = 0; invul = 0; shake = 0;
+    hud();
+  }
+  function hud() {
+    ui.score.textContent = score; ui.level.textContent = level;
+    ui.lives.textContent = '♥'.repeat(Math.max(lives, 0)) || '—';
+  }
+
+  function spawnDie() {
+    const big = Math.random() < Math.min(.15 + level * .06, .55);
+    const r = (big ? rnd(18, 23) : rnd(13, 16)) * S;
+    const maxhp = big ? Math.min(1 + ((Math.random() * (2 + level)) | 0), 6) : 1 + (Math.random() < level * .08 ? 1 : 0);
+    dice.push({
+      x: rnd(r * 2, W - r * 2), y: -r * 2, r,
+      vy: (rnd(38, 60) + level * 7) * S * (big ? .8 : 1), vx: rnd(-14, 14) * S,
+      ax: rnd(0, 6), ay: rnd(0, 6), az: rnd(0, 6), sx: rnd(-2, 2), sy: rnd(-2, 2), sz: rnd(-1.5, 1.5),
+      hp: maxhp, maxhp, flash: 0, gold: Math.random() < .08
+    });
+  }
+
+  function boom(x, y, gold, n = 18) {
     for (let i = 0; i < n; i++) {
-      const x = rnd(.03, .97);
-      pts.push({ x, y: clamp01(f(x) + gauss() * noise) });
-    }
-    // distância do outlier diminui com o nível (fica mais difícil)
-    const dist = Math.max(.42 - level * .035, .15);
-    const ox = rnd(.1, .9), base = f(ox);
-    const oy = base + (base > .5 ? -dist : dist);
-    outlier = { x: ox, y: clamp01(oy) };
-    pts.push(outlier);
-    pts.sort(() => Math.random() - .5);
-    pts.forEach((p, i) => { p.born = performance.now() + i * 8; });
-    draw();
-  }
-  const clamp01 = v => Math.min(Math.max(v, .04), .96);
-
-  function toPx(p) {
-    const m = pad();
-    return { x: m.l + p.x * (W - m.l - m.r), y: H - m.b - p.y * (H - m.t - m.b) };
-  }
-
-  function axes() {
-    const m = pad();
-    ctx.strokeStyle = 'rgba(212,175,55,.12)'; ctx.lineWidth = 1;
-    for (let i = 0; i <= 5; i++) {
-      const y = m.t + i * (H - m.t - m.b) / 5, x = m.l + i * (W - m.l - m.r) / 5;
-      ctx.beginPath(); ctx.moveTo(m.l, y); ctx.lineTo(W - m.r, y); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x, m.t); ctx.lineTo(x, H - m.b); ctx.stroke();
-    }
-    ctx.strokeStyle = 'rgba(212,175,55,.5)';
-    ctx.beginPath(); ctx.moveTo(m.l, m.t); ctx.lineTo(m.l, H - m.b); ctx.lineTo(W - m.r, H - m.b); ctx.stroke();
-    ctx.fillStyle = '#9a948a'; ctx.font = '11px Inter, sans-serif';
-    ctx.fillText('vendas', 6, m.t + 4);
-    ctx.fillText('tempo →', W - m.r - 50, H - 12);
-  }
-
-  function draw(now = performance.now()) {
-    ctx.clearRect(0, 0, W, H);
-    axes();
-    const r = W < 500 ? 5 : 6;
-    for (const p of pts) {
-      const k = Math.min(Math.max((now - p.born) / 300, 0), 1);
-      if (k <= 0) continue;
-      const q = toPx(p);
-      ctx.beginPath(); ctx.arc(q.x, q.y, r * k, 0, 7);
-      ctx.fillStyle = 'rgba(212,175,55,.9)'; ctx.fill();
-      ctx.strokeStyle = 'rgba(241,217,138,.6)'; ctx.stroke();
-    }
-    fx = fx.filter(e => now - e.t < 700);
-    for (const e of fx) {
-      const k = (now - e.t) / 700;
-      ctx.beginPath(); ctx.arc(e.x, e.y, 10 + k * 40, 0, 7);
-      ctx.strokeStyle = e.ok ? `rgba(95,207,165,${1 - k})` : `rgba(220,80,70,${1 - k})`;
-      ctx.lineWidth = 3; ctx.stroke(); ctx.lineWidth = 1;
-      ctx.fillStyle = e.ok ? `rgba(95,207,165,${1 - k})` : `rgba(230,90,80,${1 - k})`;
-      ctx.font = '700 18px Syne, sans-serif';
-      ctx.fillText(e.txt, e.x + 14, e.y - 14 - k * 20);
+      const a = Math.random() * 7, v = rnd(40, 220) * S;
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(.4, .9), max: .9,
+        c: Math.random() < .35 ? (Math.random() < .5 ? '0' : '1') : '', col: gold ? '#f1d98a' : (Math.random() < .5 ? '#d4af37' : '#ece4d2') });
     }
   }
 
-  // tela de fundo (antes de jogar)
-  function demo() { level = 2; round(); level = 1; pts.forEach(p => { p.born = 0; }); draw(); }
+  function step(dt, t) {
+    // nave segue o mouse/dedo ou as setas
+    const sp = 420 * S;
+    if (keys.ArrowLeft || keys.a) ship.tx -= sp * dt;
+    if (keys.ArrowRight || keys.d) ship.tx += sp * dt;
+    ship.tx = Math.min(Math.max(ship.tx, 24 * S), W - 24 * S);
+    const dx = ship.tx - ship.x;
+    ship.x += dx * Math.min(dt * 14, 1);
+    ship.tilt += (Math.max(-1, Math.min(1, dx / (40 * S))) - ship.tilt) * .2;
+
+    // tiro automático
+    fireT -= dt;
+    if (fireT <= 0) {
+      fireT = .14;
+      const v = -620 * S;
+      shots.push({ x: ship.x, y: ship.y - 26 * S, vx: 0, vy: v });
+      if (triple > 0) { shots.push({ x: ship.x - 10 * S, y: ship.y - 10 * S, vx: -110 * S, vy: v }); shots.push({ x: ship.x + 10 * S, y: ship.y - 10 * S, vx: 110 * S, vy: v }); }
+    }
+    triple = Math.max(0, triple - dt); invul = Math.max(0, invul - dt); shake = Math.max(0, shake - dt);
+
+    // novos dados
+    spawnT -= dt;
+    if (spawnT <= 0) { spawnDie(); spawnT = Math.max(1.25 - level * .09, .38) * rnd(.7, 1.2); }
+
+    for (const s of shots) { s.x += s.vx * dt; s.y += s.vy * dt; }
+    shots = shots.filter(s => s.y > -20 && s.x > -20 && s.x < W + 20);
+
+    for (const d of dice) {
+      d.y += d.vy * dt; d.x += d.vx * dt;
+      if (d.x < d.r * 1.5 || d.x > W - d.r * 1.5) d.vx *= -1;
+      d.ax += d.sx * dt; d.ay += d.sy * dt; d.az += d.sz * dt; d.flash = Math.max(0, d.flash - dt);
+      // acertos
+      for (const s of shots) {
+        if (s.dead) continue;
+        if (Math.abs(s.x - d.x) < d.r * 1.5 && Math.abs(s.y - d.y) < d.r * 1.6) {
+          s.dead = true; d.hp--; d.flash = .08; d.y -= 3 * S;
+          if (d.hp <= 0) {
+            d.dead = true; killed++;
+            const pts = d.maxhp * 10 * (d.gold ? 3 : 1) + level * 2;
+            score += pts; pops.push({ x: d.x, y: d.y, txt: '+' + pts, life: .9 });
+            boom(d.x, d.y, d.gold, d.maxhp > 2 ? 30 : 18);
+            if (d.gold || Math.random() < .07) items.push({ x: d.x, y: d.y, vy: 70 * S });
+            if (killed % 12 === 0) { level++; pops.push({ x: W / 2, y: H * .4, txt: 'FASE ' + level, life: 1.6, big: true }); }
+            hud();
+          }
+          break;
+        }
+      }
+      // bateu no avião
+      if (!d.dead && invul <= 0 && Math.hypot(d.x - ship.x, d.y - ship.y) < d.r * 1.3 + 16 * S) {
+        d.dead = true; boom(d.x, d.y, false, 24); hit();
+      }
+      // chegou ao chão
+      if (!d.dead && d.y - d.r > H) { d.dead = true; hit(true); }
+    }
+    shots = shots.filter(s => !s.dead);
+    dice = dice.filter(d => !d.dead);
+
+    for (const it of items) {
+      it.y += it.vy * dt;
+      if (Math.hypot(it.x - ship.x, it.y - ship.y) < 26 * S) { it.dead = true; triple = 8; pops.push({ x: it.x, y: it.y, txt: 'TIRO TRIPLO!', life: 1.2 }); }
+    }
+    items = items.filter(it => !it.dead && it.y < H + 20);
+
+    for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .97; p.vy *= .97; p.life -= dt; }
+    parts = parts.filter(p => p.life > 0);
+    for (const p of pops) { p.y -= 30 * S * dt; p.life -= dt; }
+    pops = pops.filter(p => p.life > 0);
+  }
+
+  function hit(ground) {
+    if (invul > 0 && !ground) return;
+    lives--; shake = .35; hud();
+    pops.push({ x: ground ? W / 2 : ship.x, y: ground ? H - 40 * S : ship.y - 40 * S, txt: ground ? 'UM DADO CAIU!' : 'ATINGIDO!', life: 1, bad: true });
+    if (!ground) invul = 1.6;
+    if (lives <= 0) end();
+  }
+
+  function drawBg(dt) {
+    ctx.fillStyle = '#0a0a0a'; ctx.fillRect(0, 0, W, H);
+    const g = ctx.createRadialGradient(W / 2, H, 10, W / 2, H, H);
+    g.addColorStop(0, 'rgba(212,175,55,.12)'); g.addColorStop(1, 'rgba(212,175,55,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.font = `${Math.round(10 * S)}px Inter, sans-serif`;
+    for (const s of stars) {
+      s.y += s.z * dt * .12; if (s.y > 1) { s.y -= 1; s.x = Math.random(); }
+      ctx.fillStyle = `rgba(212,175,55,${s.z * .45})`;
+      if (s.c) ctx.fillText(s.c, s.x * W, s.y * H); else ctx.fillRect(s.x * W, s.y * H, 1.6 * s.z * S, 1.6 * s.z * S);
+    }
+    // linha do chão (o "painel" a proteger)
+    ctx.strokeStyle = 'rgba(224,100,90,.35)'; ctx.setLineDash([6, 6]);
+    ctx.beginPath(); ctx.moveTo(0, H - 2); ctx.lineTo(W, H - 2); ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  function render(t, dt) {
+    ctx.save();
+    if (shake > 0) ctx.translate(rnd(-6, 6) * shake * 3, rnd(-6, 6) * shake * 3);
+    drawBg(dt);
+    for (const it of items) {
+      ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(t / 300);
+      ctx.fillStyle = '#f1d98a'; ctx.shadowColor = '#d4af37'; ctx.shadowBlur = 14;
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) { const r = (i % 2 ? 5 : 12) * S, a = i * Math.PI / 5; ctx.lineTo(Math.sin(a) * r, -Math.cos(a) * r); }
+      ctx.fill(); ctx.restore();
+    }
+    for (const d of dice) drawDie(d);
+    ctx.fillStyle = '#f1d98a';
+    for (const s of shots) { ctx.fillRect(s.x - 1.5 * S, s.y - 8 * S, 3 * S, 14 * S); }
+    if (ship) drawShip(t);
+    for (const p of parts) {
+      ctx.globalAlpha = Math.max(p.life / p.max, 0); ctx.fillStyle = p.col;
+      if (p.c) { ctx.font = `600 ${Math.round(11 * S)}px Inter, sans-serif`; ctx.fillText(p.c, p.x, p.y); }
+      else ctx.fillRect(p.x, p.y, 3 * S, 3 * S);
+    }
+    ctx.globalAlpha = 1; ctx.textAlign = 'center';
+    for (const p of pops) {
+      ctx.globalAlpha = Math.min(p.life, 1);
+      ctx.font = `800 ${Math.round((p.big ? 34 : 15) * S)}px Syne, sans-serif`;
+      ctx.fillStyle = p.bad ? '#e0645a' : p.big ? '#f1d98a' : '#5fcfa5';
+      ctx.fillText(p.txt, p.x, p.y);
+    }
+    ctx.globalAlpha = 1; ctx.textAlign = 'left';
+    if (triple > 0 && playing) { ctx.font = `600 ${Math.round(11 * S)}px Inter, sans-serif`; ctx.fillStyle = '#f1d98a'; ctx.fillText('★ TIRO TRIPLO ' + Math.ceil(triple) + 's', 12 * S, 22 * S); }
+    ctx.restore();
+  }
 
   function loop(t) {
-    if (!playing) return;
-    const dt = Math.min((t - last) / 1000, .1); last = t;
-    time -= dt;
-    if (time <= 0) { time = 0; end(); }
-    ui.time.textContent = Math.ceil(time);
-    ui.bar.style.transform = `scaleX(${Math.min(time / TOTAL, 1)})`;
-    draw(t);
-    if (playing) requestAnimationFrame(loop);
+    raf = requestAnimationFrame(loop);
+    const dt = Math.min((t - last) / 1000, .05); last = t;
+    if (!visible) return;
+    if (playing) step(dt, t);
+    else { // tela de espera: dados caindo ao fundo
+      spawnT -= dt; if (spawnT <= 0 && dice.length < 6) { spawnDie(); spawnT = .9; }
+      for (const d of dice) { d.y += d.vy * dt * .6; d.ax += d.sx * dt; d.ay += d.sy * dt; d.az += d.sz * dt; }
+      dice = dice.filter(d => d.y - d.r < H + 10);
+      for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; }
+      parts = parts.filter(p => p.life > 0);
+      for (const p of pops) { p.y -= 30 * S * dt; p.life -= dt; }
+      pops = pops.filter(p => p.life > 0);
+    }
+    render(t, dt);
+  }
+
+  function attract() {
+    if (!dice) { dice = []; parts = []; pops = []; items = []; shots = []; spawnT = 0; level = 1; triple = 0; shake = 0; }
+    ship = null;
   }
 
   function start() {
-    score = 0; level = 1; time = TOTAL; playing = true;
-    ui.score.textContent = 0; ui.level.textContent = 1;
+    reset(); playing = true;
+    board.classList.add('playing');
     ui.overlay.classList.add('hide');
-    round();
-    last = performance.now();
-    requestAnimationFrame(loop);
+    // em telas de toque, centraliza o tabuleiro para jogar
+    if (isTouch) board.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   function end() {
     playing = false;
+    board.classList.remove('playing');
+    boom(ship.x, ship.y, true, 40);
+    ship = null;
     const rec = score > best;
-    if (rec) { best = score; try { localStorage.setItem('outlier-recorde', best); } catch (e) {} ui.best.textContent = best; }
+    if (rec) { best = score; try { localStorage.setItem('chuva-dados-recorde', best); } catch (e) {} ui.best.textContent = best; }
     ui.title.textContent = rec ? `Novo recorde: ${score} pontos!` : `Fim de jogo: ${score} pontos`;
-    ui.msg.textContent = score >= 150 ? 'Olhar de analista sênior. Nenhum outlier escapa de você.'
-      : score >= 60 ? 'Muito bom! Você já pensa como analista de dados.'
-      : 'Os dados enganam no começo. Tente de novo!';
-    ui.start.textContent = 'Jogar de novo';
-    ui.overlay.classList.remove('hide');
+    ui.msg.textContent = score >= 1500 ? 'Piloto lendário: nenhum dado passa por você.'
+      : score >= 500 ? `Muito bom! Você chegou à fase ${level}.`
+      : 'Os dados venceram desta vez. Bora de novo?';
+    ui.start.textContent = 'Jogar de novo ▸';
+    setTimeout(() => ui.overlay.classList.remove('hide'), 700);
   }
 
-  cv.addEventListener('pointerdown', e => {
+  // controles: mouse/dedo movem o avião
+  function aim(e) {
     if (!playing) return;
     const b = cv.getBoundingClientRect();
-    const x = e.clientX - b.left, y = e.clientY - b.top;
-    const o = toPx(outlier);
-    const hitR = Math.max(W < 500 ? 22 : 18, 0);
-    if (Math.hypot(x - o.x, y - o.y) <= hitR) {
-      const pts10 = 10 + level * 2;
-      score += pts10; level++; time = Math.min(time + 2, TOTAL);
-      fx.push({ x: o.x, y: o.y, t: performance.now(), ok: true, txt: '+' + pts10 });
-      ui.score.textContent = score; ui.level.textContent = level;
-      setTimeout(round, 260);
-    } else {
-      time -= 3;
-      fx.push({ x, y, t: performance.now(), ok: false, txt: '−3s' });
-      board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake');
-    }
+    ship.tx = (e.clientX - b.left);
+  }
+  cv.addEventListener('pointermove', aim);
+  cv.addEventListener('pointerdown', e => { aim(e); });
+  addEventListener('keydown', e => {
+    if (!playing) return;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (['ArrowLeft', 'ArrowRight', 'a', 'd', ' '].includes(k)) { keys[k] = true; e.preventDefault(); }
   });
+  addEventListener('keyup', e => { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; });
   ui.start.addEventListener('click', start);
+
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; last = performance.now(); }, { threshold: .05 }).observe(board);
+  document.addEventListener('visibilitychange', () => { last = performance.now(); });
 
   size();
   addEventListener('resize', size);
+  last = performance.now();
+  raf = requestAnimationFrame(loop);
 })();

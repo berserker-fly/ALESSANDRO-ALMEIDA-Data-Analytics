@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital@1&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="img/dados-toque.webp">
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 
@@ -98,10 +98,16 @@
   <section id="sobre" class="section">
     <div class="bg-word" data-px="1.1" aria-hidden="true">Dados</div>
     <div class="container about">
-      <figure class="about-media reveal-img">
-        <div class="frame"><img src="img/estrategia.webp" alt="" width="1200" height="801" data-scale loading="lazy"></div>
-        <div class="avatar"><img src="img/alessandro-circulo.webp" alt="Foto de Alessandro Almeida" width="480" height="480" loading="lazy"></div>
-        <div class="badge"><strong>43</strong><span>anos<br>Jaguaquara · BA</span></div>
+      <figure class="portrait">
+        <div class="p-card reveal-img" data-speed="0.25"><div class="frame"><img src="img/estrategia.webp" alt="" width="1200" height="801" data-scale loading="lazy"></div></div>
+        <div class="p-orbit" aria-hidden="true"><i></i></div>
+        <svg class="p-ring" viewBox="0 0 200 200" aria-hidden="true">
+          <defs><path id="circ" d="M100,100 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0"/></defs>
+          <text><textPath href="#circ" textLength="548" lengthAdjust="spacing">ALESSANDRO ALMEIDA ✦ DATA ANALYTICS ✦ PROJETOS ✦ BANCO DE DADOS ✦ </textPath></text>
+        </svg>
+        <div class="p-photo" data-speed="-0.15"><img src="img/alessandro-retrato.webp" alt="Foto de Alessandro Almeida" width="900" height="900" loading="lazy"></div>
+        <div class="badge" data-speed="-0.4"><strong>43</strong><span>anos<br>Jaguaquara · BA</span></div>
+        <div class="p-chip" data-speed="0.5"><i class="dot"></i>Disponível para projetos</div>
       </figure>
       <div class="about-text">
         <p class="label reveal">01 — Sobre mim</p>
@@ -291,7 +297,7 @@
   <!-- faixa: dados na água -->
   <div class="band small">
     <div class="band-bg water" data-speed="0.4" aria-hidden="true"></div>
-    <p class="band-quote" data-px="-0.6">Hora de <em>testar o seu olhar</em> analítico.</p>
+    <p class="band-quote" data-px="-0.6">Atenção: vai <em>chover dados</em>.</p>
   </div>
 
   <!-- ================= JOGO ================= -->
@@ -299,28 +305,28 @@
     <div class="container game-wrap">
       <div class="game-text">
         <p class="label reveal">06 — Jogo</p>
-        <h2 class="reveal">Caça ao <em>Outlier</em>.</h2>
-        <p class="lead reveal">Em cada gráfico existe um ponto <strong>fora da curva</strong>. Clique nele antes de o tempo acabar. A cada acerto, o desafio fica mais difícil.</p>
+        <h2 class="reveal">Chuva de <em>Dados</em>.</h2>
+        <p class="lead reveal">Os dados estão caindo do céu! Pilote o avião, atire e não deixe nenhum chegar ao chão. Cada dado tem um número: <strong>é a quantidade de tiros</strong> que ele aguenta e os pontos que ele vale.</p>
         <ul class="game-rules reveal">
-          <li><b>30s</b> para fazer o máximo de pontos</li>
-          <li><b>Acerto</b> soma pontos e dá +2 segundos</li>
-          <li><b>Erro</b> custa 3 segundos</li>
+          <li><b>Mover</b> mouse, dedo ou setas ← →</li>
+          <li><b>Atirar</b> automático, o tempo todo</li>
+          <li><b>★ Dourado</b> pegue para ganhar tiro triplo</li>
+          <li><b>Vidas</b> perde uma se um dado cair ou bater no avião</li>
         </ul>
         <div class="game-stats reveal">
           <div><small>Pontos</small><strong id="g-score">0</strong></div>
-          <div><small>Nível</small><strong id="g-level">1</strong></div>
-          <div><small>Tempo</small><strong id="g-time">30</strong></div>
+          <div><small>Fase</small><strong id="g-level">1</strong></div>
+          <div><small>Vidas</small><strong id="g-lives">♥♥♥</strong></div>
           <div><small>Recorde</small><strong id="g-best">0</strong></div>
         </div>
       </div>
       <div class="game-board reveal">
-        <canvas id="game" role="img" aria-label="Jogo Caça ao Outlier: gráfico de dispersão"></canvas>
+        <canvas id="game" role="img" aria-label="Jogo Chuva de Dados: avião atirando em dados que caem"></canvas>
         <div class="game-overlay" id="g-overlay">
-          <p class="g-title" id="g-title">Pronto para analisar?</p>
-          <p class="g-msg" id="g-msg">Encontre o ponto que não segue a tendência.</p>
-          <button class="btn" id="g-start" type="button">Começar</button>
+          <p class="g-title" id="g-title">Chuva de Dados</p>
+          <p class="g-msg" id="g-msg">Proteja o painel: derrube os dados antes que eles toquem o chão.</p>
+          <button class="btn" id="g-start" type="button">Decolar ▸</button>
         </div>
-        <div class="game-time"><i id="g-bar"></i></div>
       </div>
     </div>
   </section>
@@ -350,6 +356,6 @@
     <span>Jaguaquara · Bahia · Brasil</span>
   </footer>
 
-  <script src="script.js?v=11" defer></script>
+  <script src="script.js?v=12" defer></script>
 </body>
 </html>
